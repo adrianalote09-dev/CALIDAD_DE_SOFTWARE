@@ -1,0 +1,41 @@
+# Build results
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.rsuser
+
+# NuGet
+**/[Pp]ackages/*
+!**/[Pp]ackages/build/
+*.nupkg
+**/packages/repositories.config
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# dotnet
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# User-specific files
+*.DotSettings.user
+
+# Archivos excluidos del repositorio
+DOCUMENTO_TECNICO_PRUEBAS.md
+EDUCACIÓN VIRTUAL.txt

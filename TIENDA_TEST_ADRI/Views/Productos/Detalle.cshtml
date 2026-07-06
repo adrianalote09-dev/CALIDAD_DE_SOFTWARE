@@ -1,0 +1,69 @@
+@model TIENDA_TEST_ADRI.Models.Producto
+@{
+    ViewData["Title"] = Model.Nombre;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Productos</a></li>
+        <li class="breadcrumb-item active">@Model.Nombre</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2>@Model.Nombre</h2>
+                <p class="text-muted">@Model.Descripcion</p>
+                <hr />
+                <dl class="row">
+                    <dt class="col-sm-4">Precio:</dt>
+                    <dd class="col-sm-8"><span class="fs-4 text-success fw-bold">$@Model.Precio.ToString("N0")</span></dd>
+
+                    <dt class="col-sm-4">Stock disponible:</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.Stock > 0)
+                        {
+                            <span class="badge bg-success">@Model.Stock unidades</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Agotado</span>
+                        }
+                    </dd>
+
+                    <dt class="col-sm-4">Categoría:</dt>
+                    <dd class="col-sm-8">@(Model.Categoria ?? "Sin categoría")</dd>
+
+                    <dt class="col-sm-4">Fecha registro:</dt>
+                    <dd class="col-sm-8">@Model.FechaCreacion.ToString("dd/MM/yyyy")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-5">
+        @if (Model.Stock > 0 && User.Identity?.IsAuthenticated == true)
+        {
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5>🛒 Comprar este producto</h5>
+                    <form asp-controller="Ventas" asp-action="Comprar" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="productoId" value="@Model.Id" />
+                        <div class="mb-3">
+                            <label class="form-label">Cantidad</label>
+                            <input type="number" name="cantidad" value="1" min="1" max="@Model.Stock" class="form-control" />
+                            <small class="text-muted">Máximo: @Model.Stock</small>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">Comprar</button>
+                    </form>
+                </div>
+            </div>
+        }
+        else if (Model.Stock == 0)
+        {
+            <div class="alert alert-warning">Este producto está agotado.</div>
+        }
+    </div>
+</div>

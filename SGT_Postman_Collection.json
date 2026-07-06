@@ -1,0 +1,429 @@
+{
+  "info": {
+    "name": "SGT - Software de Gestión de Tiendas (Pruebas API)",
+    "_postman_id": "sgt-tienda-tests-2024",
+    "description": "Colección de pruebas unitarias API para el sistema SGT - TIENDA_TEST_ADRI.\nIncluye pruebas de autenticación, productos y ventas.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Autenticación",
+      "item": [
+        {
+          "name": "CP-01: Login con credenciales válidas",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@sgt.com\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/AuthApi/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "AuthApi", "login"]
+            },
+            "description": "Prueba de login exitoso con usuario administrador"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code es 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Respuesta contiene success: true', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "});",
+                  "",
+                  "pm.test('Respuesta contiene datos del usuario', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.usuario).to.have.property('nombre');",
+                  "    pm.expect(jsonData.usuario).to.have.property('email');",
+                  "    pm.expect(jsonData.usuario).to.have.property('rol');",
+                  "});",
+                  "",
+                  "pm.test('El usuario es Administrador', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.usuario.rol).to.eql('Admin');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CP-02: Login con contraseña incorrecta",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@sgt.com\",\n  \"password\": \"contraseña_incorrecta\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/AuthApi/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "AuthApi", "login"]
+            },
+            "description": "Prueba de login fallido con contraseña incorrecta"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code es 401 Unauthorized', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test('Respuesta contiene success: false', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(false);",
+                  "});",
+                  "",
+                  "pm.test('Mensaje de error apropiado', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.message).to.include('incorrectos');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CP-03: Login con campos vacíos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"\",\n  \"password\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/AuthApi/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "AuthApi", "login"]
+            },
+            "description": "Prueba de login con campos vacíos - debe retornar error de validación"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code es 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Respuesta contiene success: false', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(false);",
+                  "});",
+                  "",
+                  "pm.test('Mensaje indica campos obligatorios', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.message).to.include('obligatorios');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Productos",
+      "item": [
+        {
+          "name": "CP-04: Obtener todos los productos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/ProductosApi",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ProductosApi"]
+            },
+            "description": "Obtener el catálogo completo de productos"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code es 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Respuesta contiene lista de productos', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "    pm.expect(jsonData.productos).to.be.an('array');",
+                  "    pm.expect(jsonData.total).to.be.above(0);",
+                  "});",
+                  "",
+                  "pm.test('Productos tienen estructura correcta', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    var producto = jsonData.productos[0];",
+                  "    pm.expect(producto).to.have.property('nombre');",
+                  "    pm.expect(producto).to.have.property('precio');",
+                  "    pm.expect(producto).to.have.property('stock');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CP-05: Crear un producto nuevo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Producto de Prueba\",\n  \"descripcion\": \"Creado desde Postman para pruebas\",\n  \"precio\": 50000,\n  \"stock\": 20,\n  \"categoria\": \"Pruebas\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/ProductosApi",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ProductosApi"]
+            },
+            "description": "Crear un nuevo producto en el sistema"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code es 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Producto creado exitosamente', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "    pm.expect(jsonData.producto.nombre).to.eql('Producto de Prueba');",
+                  "});",
+                  "",
+                  "// Guardar ID para usar en siguiente test",
+                  "var jsonData = pm.response.json();",
+                  "pm.collectionVariables.set('productoId', jsonData.producto.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CP-06: Crear producto sin nombre (error)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"\",\n  \"descripcion\": \"Sin nombre\",\n  \"precio\": 100,\n  \"stock\": 5,\n  \"categoria\": \"Test\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/ProductosApi",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ProductosApi"]
+            },
+            "description": "Intentar crear producto sin nombre - debe fallar validación"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code es 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Error de validación correcto', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(false);",
+                  "    pm.expect(jsonData.message).to.include('nombre');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Ventas",
+      "item": [
+        {
+          "name": "CP-07: Realizar una compra exitosa",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productoId\": 1,\n  \"usuarioId\": 1,\n  \"cantidad\": 2\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/VentasApi/comprar",
+              "host": ["{{base_url}}"],
+              "path": ["api", "VentasApi", "comprar"]
+            },
+            "description": "Realizar compra de 2 unidades del producto 1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code es 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Compra realizada exitosamente', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "    pm.expect(jsonData.venta.cantidad).to.eql(2);",
+                  "});",
+                  "",
+                  "pm.test('Total calculado correctamente', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.venta.total).to.be.above(0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CP-08: Compra con stock insuficiente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productoId\": 1,\n  \"usuarioId\": 1,\n  \"cantidad\": 99999\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/VentasApi/comprar",
+              "host": ["{{base_url}}"],
+              "path": ["api", "VentasApi", "comprar"]
+            },
+            "description": "Intentar comprar más unidades que el stock disponible"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code es 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Mensaje de stock insuficiente', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(false);",
+                  "    pm.expect(jsonData.message).to.include('Stock insuficiente');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CP-09: Compra con cantidad inválida (0)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productoId\": 1,\n  \"usuarioId\": 1,\n  \"cantidad\": 0\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/VentasApi/comprar",
+              "host": ["{{base_url}}"],
+              "path": ["api", "VentasApi", "comprar"]
+            },
+            "description": "Intentar comprar con cantidad 0 - debe rechazar"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code es 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Mensaje de cantidad inválida', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(false);",
+                  "    pm.expect(jsonData.message).to.include('cantidad');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

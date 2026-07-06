@@ -1,0 +1,78 @@
+@model IEnumerable<TIENDA_TEST_ADRI.Models.Producto>
+@{
+    ViewData["Title"] = "Productos";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>📦 Catálogo de Productos</h2>
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-action="Crear" class="btn btn-success">+ Nuevo Producto</a>
+    }
+</div>
+
+<!-- Filtros -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label">Buscar</label>
+                <input type="text" name="buscar" value="@ViewBag.BuscarActual" class="form-control" placeholder="Nombre o descripción..." />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Categoría</label>
+                <select name="categoria" class="form-select">
+                    <option value="">Todas</option>
+                    @foreach (var cat in (List<string>)ViewBag.Categorias)
+                    {
+                        <option value="@cat" selected="@(ViewBag.CategoriaActual == cat)">@cat</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No se encontraron productos.</div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var producto in Model)
+        {
+            <div class="col-md-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title">@producto.Nombre</h5>
+                        <p class="card-text text-muted small">@producto.Descripcion</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-success fs-6">$@producto.Precio.ToString("N0")</span>
+                            <span class="badge bg-secondary">Stock: @producto.Stock</span>
+                        </div>
+                        @if (!string.IsNullOrEmpty(producto.Categoria))
+                        {
+                            <span class="badge bg-info mt-2">@producto.Categoria</span>
+                        }
+                    </div>
+                    <div class="card-footer bg-white">
+                        <a asp-action="Detalle" asp-route-id="@producto.Id" class="btn btn-outline-primary btn-sm">Ver Detalle</a>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <a asp-action="Editar" asp-route-id="@producto.Id" class="btn btn-outline-warning btn-sm">Editar</a>
+                            <form asp-action="Eliminar" asp-route-id="@producto.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('¿Eliminar este producto?')">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Eliminar</button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
